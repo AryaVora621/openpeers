@@ -53,7 +53,7 @@ const server = http.createServer((req, res) => {
       try {
         if (req.url === '/register') {
           const id = data.id || crypto.randomBytes(4).toString('hex');
-          db.prepare(`INSERT INTO peers (id, pid, cwd, tty, summary) VALUES (?, ?, ?, ?, ?)`).run(
+          db.prepare(`INSERT OR REPLACE INTO peers (id, pid, cwd, tty, summary) VALUES (?, ?, ?, ?, ?)`).run(
             id, data.pid, data.cwd, data.tty, data.summary || ''
           );
           // Broadcast to dashboard

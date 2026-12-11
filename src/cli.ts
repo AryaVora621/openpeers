@@ -98,7 +98,15 @@ if (args.length === 0 || args[0] === 'broker') {
       env: process.env as any
     });
 
-    // 3. Connect to Dashboard WebSocket to stream terminal output
+    // 3. Register with Broker and Connect to Dashboard WebSocket
+    const req = http.request(`http://127.0.0.1:${BROKER_PORT}/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' }
+    });
+    req.on('error', () => {});
+    req.write(JSON.stringify({ id: peerId, pid: process.pid, cwd: process.cwd() }));
+    req.end();
+
     const ws = new WebSocket(`ws://127.0.0.1:${DASHBOARD_PORT}?type=cli&peer_id=${peerId}`);
     ws.on('error', () => { /* Ignore if dashboard is down */ });
     
